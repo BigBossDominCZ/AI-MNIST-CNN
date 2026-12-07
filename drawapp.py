@@ -40,14 +40,20 @@ class DrawApp:
         self.draw.rectangle([0, 0, 280, 280], fill='white')
 
     def predict(self):
-        # Zmenší obrázek na 28x28 a převede
         small = self.image.resize((28, 28))
-        small = ImageOps.invert(small)  # Obrátí barvy (černá na bílou pozadí)
+        small = ImageOps.invert(small)
         small = np.array(small).astype("float32") / 255
         small = small.reshape(1, 28, 28, 1)
 
         prediction = self.model.predict(small)
         number = np.argmax(prediction)
+        confidence = np.max(prediction) * 100
 
         print(f"Předpovězená číslice: {number}")
-        tk.messagebox.showinfo("Výsledek", f"Předpovězená číslice: {number}")
+        print(f"Jistota předpovědi: {confidence:.2f} %")
+
+        tk.messagebox.showinfo(
+            "Výsledek",
+            f"Předpovězená číslice: {number}\n"
+            f"Jistota předpovědi: {confidence:.2f} %"
+        )
