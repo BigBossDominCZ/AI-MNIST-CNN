@@ -40,6 +40,14 @@ class DrawApp:
         self.draw.rectangle([0, 0, 280, 280], fill='white')
 
     def predict(self):
+        # Kontrola prazdneho platna
+        if self.image.getextrema() == (255, 255):
+            messagebox.showwarning(
+                "Upozornění",
+                "Nejdříve nakreslete číslici!"
+            )
+            return
+
         small = self.image.resize((28, 28))
         small = ImageOps.invert(small)
         small = np.array(small).astype("float32") / 255
