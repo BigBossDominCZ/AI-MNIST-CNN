@@ -39,17 +39,24 @@ class DrawApp:
         # Ovladaci tlacitka
         self.button_predict = ttk.Button(
             left_frame,
-            text="Předpovědět",
+            text="Předpovědět (Enter)",
             command=self.predict
         )
         self.button_predict.pack(fill="x", pady=(10, 5))
 
         self.button_clear = ttk.Button(
             left_frame,
-            text="Smazat",
+            text="Smazat (Delete)",
             command=self.clear
         )
         self.button_clear.pack(fill="x")
+
+        ttk.Label(
+            left_frame,
+            text="Esc - Ukončení aplikace",
+            foreground="gray",
+            font=("Arial", 9)
+        ).pack(pady=(10, 0))
 
         # Pravy panel
         right_frame = ttk.Frame(main_frame)
@@ -129,6 +136,11 @@ class DrawApp:
 
         self.image = Image.new("L", (280, 280), "white")
         self.draw = ImageDraw.Draw(self.image)
+
+        # Klavesove zkratky
+        self.root.bind("<Return>", lambda event: self.predict())
+        self.root.bind("<Delete>", lambda event: self.clear())
+        self.root.bind("<Escape>", lambda event: self.root.destroy())
 
         self.root.mainloop()
 
