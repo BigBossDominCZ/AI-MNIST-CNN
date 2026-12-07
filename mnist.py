@@ -1,5 +1,6 @@
 import os
 import tensorflow as tf
+import matplotlib.pyplot as plt
 from tensorflow.keras import layers, models
 from tensorflow.keras.datasets import mnist
 from tensorflow.keras.utils import to_categorical
@@ -9,19 +10,72 @@ from drawapp import DrawApp
 MODEL_PATH = "mnist_model.keras"
 
 
+def plot_training(history):
+    epochs = range(1, len(history.history["accuracy"]) + 1)
+
+    plt.figure(figsize=(12, 5))
+
+    # Graf presnosti
+    plt.subplot(1, 2, 1)
+    plt.plot(
+        epochs,
+        history.history["accuracy"],
+        marker="o",
+        label="Trénovací přesnost"
+    )
+    plt.plot(
+        epochs,
+        history.history["val_accuracy"],
+        marker="o",
+        label="Validační přesnost"
+    )
+
+    plt.title("Přesnost neuronové sítě")
+    plt.xlabel("Epocha")
+    plt.ylabel("Accuracy")
+    plt.xticks(epochs)
+    plt.legend()
+    plt.grid(True)
+
+    # Graf chybovosti
+    plt.subplot(1, 2, 2)
+    plt.plot(
+        epochs,
+        history.history["loss"],
+        marker="o",
+        label="Trénovací chybovost"
+    )
+    plt.plot(
+        epochs,
+        history.history["val_loss"],
+        marker="o",
+        label="Validační chybovost"
+    )
+
+    plt.title("Chybovost neuronové sítě")
+    plt.xlabel("Epocha")
+    plt.ylabel("Loss")
+    plt.xticks(epochs)
+    plt.legend()
+    plt.grid(True)
+
+    plt.tight_layout()
+    plt.show()
+
+
 def main():
 
     # Kontrola existence ulozeneho modelu
     if os.path.exists(MODEL_PATH):
 
-        print("Nacitam ulozeny model...")
+        print("Načítám uložený model...")
         model = models.load_model(MODEL_PATH)
-        print("Model byl uspesne nacten.")
+        print("Model byl úspěšně načten.")
 
     else:
 
-        print("Ulozeny model nebyl nalezen.")
-        print("Zacinam trenovani neuronove site...")
+        print("Uložený model nebyl nalezen.")
+        print("Začínám trénování neuronové sítě...")
 
         # Nacteni dat
         (X_train, y_train), (X_test, y_test) = mnist.load_data()
@@ -54,7 +108,7 @@ def main():
         )
 
         # Trenovani modelu
-        model.fit(
+        history = model.fit(
             X_train,
             y_train,
             epochs=5,
@@ -71,7 +125,10 @@ def main():
         # Ulozeni natrenovaneho modelu
         model.save(MODEL_PATH)
 
-        print("Model byl uspesne ulozen.")
+        print("Model byl úspěšně uložen.")
+
+        # Zobrazeni grafu trenovani
+        plot_training(history)
 
     # Spusteni graficke aplikace
     DrawApp(model)
