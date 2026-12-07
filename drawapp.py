@@ -49,11 +49,19 @@ class DrawApp:
         number = np.argmax(prediction)
         confidence = np.max(prediction) * 100
 
+        probabilities = ""
+
+        for i in range(10):
+            probabilities += f"{i}: {prediction[0][i] * 100:.2f} %\n"
+
         print(f"Předpovězená číslice: {number}")
         print(f"Jistota předpovědi: {confidence:.2f} %")
+        print(probabilities)
 
         tk.messagebox.showinfo(
             "Výsledek",
             f"Předpovězená číslice: {number}\n"
-            f"Jistota předpovědi: {confidence:.2f} %"
+            f"Jistota předpovědi: {confidence:.2f} %\n\n"
+            f"Pravděpodobnosti jednotlivých číslic:\n"
+            f"{probabilities}"
         )
