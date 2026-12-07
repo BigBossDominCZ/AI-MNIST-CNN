@@ -101,8 +101,35 @@ class DrawApp:
             )
             return
 
-        small = self.image.resize((28, 28))
-        small = ImageOps.invert(small)
+        # Obraceni barev
+        img = ImageOps.invert(self.image)
+
+        # Oriznuti prazdneho prostoru kolem cislice
+        bbox = img.getbbox()
+        img = img.crop(bbox)
+
+        # Zmena velikosti se zachovanim pomeru stran
+        width, height = img.size
+        scale = 20 / max(width, height)
+
+        new_width = max(1, int(width * scale))
+        new_height = max(1, int(height * scale))
+
+        img = img.resize(
+            (new_width, new_height),
+            Image.Resampling.LANCZOS
+        )
+
+        # Vytvoreni cerneho obrazku 28x28
+        small = Image.new("L", (28, 28), 0)
+
+        # Vystredeni cislice
+        x = (28 - new_width) // 2
+        y = (28 - new_height) // 2
+
+        small.paste(img, (x, y))
+
+        # Priprava vstupu pro neuronovou sit
         small = np.array(small).astype("float32") / 255
         small = small.reshape(1, 28, 28, 1)
 
