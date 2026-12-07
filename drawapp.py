@@ -22,22 +22,75 @@ class DrawApp:
         self.button_clear = tk.Button(self.root, text="Smazat", command=self.clear)
         self.button_clear.pack()
 
-        self.canvas.bind('<B1-Motion>', self.paint)
+        self.last_x = None
+        self.last_y = None
+
+        self.canvas.bind("<Button-1>", self.start_paint)
+        self.canvas.bind("<B1-Motion>", self.paint)
+        self.canvas.bind("<ButtonRelease-1>", self.stop_paint)
 
         self.image = Image.new("L", (280, 280), 'white')
         self.draw = ImageDraw.Draw(self.image)
 
         self.root.mainloop()
 
+    def start_paint(self, event):
+        self.last_x = event.x
+        self.last_y = event.y
+
+        x1 = event.x - 8
+        y1 = event.y - 8
+        x2 = event.x + 8
+        y2 = event.y + 8
+
+        self.canvas.create_oval(
+            x1, y1, x2, y2,
+            fill="black", outline=""
+        )
+
+        self.draw.ellipse(
+            [x1, y1, x2, y2],
+            fill="black"
+        )
+
     def paint(self, event):
-        x1, y1 = (event.x - 8), (event.y - 8)
-        x2, y2 = (event.x + 8), (event.y + 8)
-        self.canvas.create_oval(x1, y1, x2, y2, fill='black', width=8)
-        self.draw.ellipse([x1, y1, x2, y2], fill='black')
+        if self.last_x is not None and self.last_y is not None:
+            self.canvas.create_line(
+                self.last_x, self.last_y,
+                event.x, event.y,
+                fill="black",
+                width=16,
+                capstyle=tk.ROUND
+            )
+
+            self.draw.line(
+                [self.last_x, self.last_y, event.x, event.y],
+                fill="black",
+                width=16
+            )
+
+            self.draw.ellipse(
+                [event.x - 8, event.y - 8,
+                 event.x + 8, event.y + 8],
+                fill="black"
+            )
+
+        self.last_x = event.x
+        self.last_y = event.y
+
+    def stop_paint(self, event):
+        self.last_x = None
+        self.last_y = None
 
     def clear(self):
         self.canvas.delete("all")
-        self.draw.rectangle([0, 0, 280, 280], fill='white')
+        self.draw.rectangle(
+            [0, 0, 280, 280],
+            fill="white"
+        )
+
+        self.last_x = None
+        self.last_y = None
 
     def predict(self):
         # Kontrola prazdneho platna
